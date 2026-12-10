@@ -1,0 +1,27 @@
+# books: they are not part of this repository
+*.epub
+/test/
+
+# what annotate.py writes into the folder of a book
+text.txt
+segments.jsonl
+answers.jsonl
+speakers.json
+llama-server.log
+
+# the model, if it is kept here instead of in the cache folder
+*.gguf
+*.gguf.part
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# editors
+*~
+\#*\#
+.\#*
+.vscode/
+.idea/
