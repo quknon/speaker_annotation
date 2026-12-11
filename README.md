@@ -137,7 +137,7 @@ If accuracy is important, running a far stronger model like Opus 5.5 is the bett
 
 ## Development
 
-This model is the last of more than ten fine-tunes, and the approach changed a lot along the way. The code is written by Claude Code.
+This model is the last of more than ten fine-tunes, and the approach changed a lot along the way. The code was written by Claude Code.
 
 I started with instruct models and a different idea. For each line I extracted the words that name its speaker, so “he said” gives “he”, and then tried to merge these mentions into characters. The extraction works reliably, but the merging never did. Asking a model whether two mentions belong to the same character sounds simple, yet even a local 27B model that only had to judge a single pair got it wrong too often to be of any use.
 
