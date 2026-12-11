@@ -6,7 +6,7 @@ A line is often labelled ambiguously or indirectly, as in “the man said” or 
 
 The approach is to have a small fine-tuned language model read the book front to back, one direct speech segment at a time. The model creates and manages a character catalog. For each segment it either assigns an existing character from the catalog, creates a new one, updates the description of an entry, or decides that the segment is not speech.
 
-This project provides weights for a fine-tune of Qwen3-4B. The training data was distilled from Claude Opus 5.5. Further, a Python script is provided to call the model with the context it was trained on. The measured accuracy of the fine-tune is approximately 86% with large variation between books.
+This project provides weights for a fine-tune of Qwen3-4B. The training data was distilled from Claude Opus 5.5. Further, a Python script is provided to call the model with the context it was trained on. All code in this project was written with Claude Code. The measured accuracy of the fine-tune is approximately 86% with large variation between books.
 
 ## Usage
 
@@ -134,6 +134,20 @@ DeepSeek V4 Pro was run through the harness, achieving more accuracy for what is
 The most devastating mistakes in this setup are splitting a character over two entries or merging two characters together. Any issue with the character catalog propagates through the rest of the book. Managing character entries is also the part where the fine-tune struggles most, losing most of its accuracy.
 
 If accuracy is important, running a far stronger model like Opus 5.5 is the better option.
+
+## Development
+
+This model is the last of more than ten fine-tunes, and the approach changed a lot along the way. The code is written by Claude Code.
+
+I started with instruct models and a different idea. For each line I extracted the words that name its speaker, so “he said” gives “he”, and then tried to merge these mentions into characters. The extraction works reliably, but the merging never did. Asking a model whether two mentions belong to the same character sounds simple, yet even a local 27B model that only had to judge a single pair got it wrong too often to be of any use.
+
+So I gave up on mentions and had the model read the book in sequence, the way a person would, keeping a catalog of characters as it goes. At first every entry had a description of about a hundred words, only twelve entries were shown at a time, and the model could search for the rest. Claude Opus wrote the descriptions as a teacher. That was expensive, and the descriptions still filled up with whatever happened to be going on in the scene.
+
+In the end I cut the entries down to a name, or a few words for a character without one. Now the whole catalog fits into the prompt and no search is needed. Most later changes were small marks in the prompt, such as who spoke the earlier lines, or a word for how recently a character last spoke. That one word gained five points.
+
+The training data changed as well. The first versions learned from PDNC, a set of annotated older novels. Due to the archaic language, even I often had trouble telling who is speaking. The final model was trained on modern novels that Claude Opus agents had labelled, with some rows written by Opus for rare actions and for recovering from the model's own mistakes.
+
+Several things did not work. Adjusting the token probabilities with a probe made the results much worse. A second pass over the finished catalog looked promising on one version and gained nothing on the next. Synthetic rows for special cases, like a narrator who changes halfway through, partly hurt. A fine-tune of a 26B model was four points better than the 4B model of the same version, which was not enough to justify the size.
 
 ## Licence
 
